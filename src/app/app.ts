@@ -1,13 +1,25 @@
-import { NgOptimizedImage } from '@angular/common';
-import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component } from '@angular/core';
+
+import { FooterComponent } from './feature/footer.component';
+import { GlassCardComponent } from './feature/glass-card.component';
+import { HeroSectionComponent } from './feature/hero-section.component';
+import { NavbarComponent } from './feature/navbar.component';
+import { PhilosophySectionComponent } from './feature/philosophy-section.component';
+import { PlasticSavingsCalculatorComponent } from './feature/plastic-savings-calculator.component';
+import { ProductsSliderComponent } from './feature/products-slider.component';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, NgOptimizedImage],
+  imports: [
+    NavbarComponent,
+    HeroSectionComponent,
+    GlassCardComponent,
+    PhilosophySectionComponent,
+    ProductsSliderComponent,
+    PlasticSavingsCalculatorComponent,
+    FooterComponent,
+  ],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
-export class App {
-  protected readonly title = signal('Bottega_Mezzopieno');
-}
+export class App {}
