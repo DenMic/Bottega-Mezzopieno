@@ -7,6 +7,9 @@ import {
   inject,
   viewChildren,
 } from '@angular/core';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
+import { faClock, faLeaf, faLocationDot } from '@fortawesome/free-solid-svg-icons';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 import { AnimationService } from '../animation.service';
@@ -15,11 +18,12 @@ type PhilosophyCard = {
   title: 'Sfuso' | 'Locale' | 'Consapevole';
   description: string;
   accent: string;
-  icon: 'sfuso' | 'locale' | 'consapevole';
+  icon: IconDefinition;
 };
 
 @Component({
   selector: 'app-philosophy-section',
+  imports: [FaIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'block',
@@ -44,30 +48,7 @@ type PhilosophyCard = {
             [attr.aria-labelledby]="'card-title-' + $index"
           >
             <div class="philosophy-card__icon" aria-hidden="true">
-              @switch (card.icon) {
-                @case ('sfuso') {
-                  <svg viewBox="0 0 64 64" fill="none">
-                    <path d="M20 18H44"></path>
-                    <path d="M24 18V28C24 33 27.5 37 32 37C36.5 37 40 33 40 28V18"></path>
-                    <path d="M18 46C20.5 40.8 25.6 37 32 37C38.4 37 43.5 40.8 46 46"></path>
-                    <path d="M24 46H40"></path>
-                  </svg>
-                }
-                @case ('locale') {
-                  <svg viewBox="0 0 64 64" fill="none">
-                    <path d="M32 50C32 50 46 40.6 46 29.5C46 21.5 39.8 16 32 16C24.2 16 18 21.5 18 29.5C18 40.6 32 50 32 50Z"></path>
-                    <path d="M32 33.5C34.7614 33.5 37 31.2614 37 28.5C37 25.7386 34.7614 23.5 32 23.5C29.2386 23.5 27 25.7386 27 28.5C27 31.2614 29.2386 33.5 32 33.5Z"></path>
-                    <path d="M13 48C18.5 43.7 25.1 41.5 32 41.5C38.9 41.5 45.5 43.7 51 48"></path>
-                  </svg>
-                }
-                @case ('consapevole') {
-                  <svg viewBox="0 0 64 64" fill="none">
-                    <path d="M32 49C42.4934 49 51 40.4934 51 30C51 19.5066 42.4934 11 32 11C21.5066 11 13 19.5066 13 30C13 40.4934 21.5066 49 32 49Z"></path>
-                    <path d="M32 19V30L39 35"></path>
-                    <path d="M21 53H43"></path>
-                  </svg>
-                }
-              }
+              <fa-icon [icon]="card.icon" />
             </div>
 
             <div class="philosophy-card__content">
@@ -150,13 +131,8 @@ type PhilosophyCard = {
       background: rgb(255 255 255 / 0.52);
       box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6);
     }
-    .philosophy-card__icon svg {
-      width: 2rem;
-      height: 2rem;
-      stroke: currentColor;
-      stroke-width: 2;
-      stroke-linecap: round;
-      stroke-linejoin: round;
+    .philosophy-card__icon fa-icon {
+      font-size: 1.85rem;
     }
     .philosophy-card__content { display: grid; gap: 0.7rem; align-content: start; }
     .philosophy-card__title {
@@ -189,21 +165,21 @@ export class PhilosophySectionComponent {
     {
       title: 'Sfuso',
       accent: '#d4a017',
-      icon: 'sfuso',
+      icon: faLeaf,
       description:
         'Ridurre il superfluo, valorizzare la materia e lasciare che ogni oggetto abbia una presenza misurata, utile e durevole.',
     },
     {
       title: 'Locale',
       accent: '#7a9e7e',
-      icon: 'locale',
+      icon: faLocationDot,
       description:
         'Accorciare le distanze, scegliere filiere vicine e custodire relazioni concrete con artigiani, botteghe e territori.',
     },
     {
       title: 'Consapevole',
       accent: '#b5560a',
-      icon: 'consapevole',
+      icon: faClock,
       description:
         'Progettare con intenzione, perche ogni acquisto porti qualita quotidiana, ritmo piu lento e una bellezza che resta.',
     },

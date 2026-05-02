@@ -9,6 +9,8 @@ import {
   viewChild,
   viewChildren,
 } from '@angular/core';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faArrowRight } from '@fortawesome/free-solid-svg-icons';
 import { RouterLink } from '@angular/router';
 import { gsap } from 'gsap';
 
@@ -16,7 +18,7 @@ import { AnimationService } from '../animation.service';
 
 @Component({
   selector: 'app-hero-section',
-  imports: [RouterLink],
+  imports: [RouterLink, FaIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="hero" aria-labelledby="hero-title">
@@ -61,10 +63,7 @@ import { AnimationService } from '../animation.service';
           aria-label="Scopri i prodotti di Bottega Mezzo Pieno"
         >
           <span>Scopri i prodotti</span>
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M5 12H19"></path>
-            <path d="M12 5L19 12L12 19"></path>
-          </svg>
+          <fa-icon [icon]="ctaIcon" aria-hidden="true" />
         </a>
       </div>
     </section>
@@ -196,18 +195,13 @@ import { AnimationService } from '../animation.service';
       box-shadow: 0 18px 36px rgb(181 86 10 / 0.32);
     }
 
-    .hero__cta svg {
-      width: 1rem;
-      height: 1rem;
-      stroke: currentColor;
-      stroke-width: 2;
-      stroke-linecap: round;
-      stroke-linejoin: round;
+    .hero__cta fa-icon {
+      font-size: 0.95rem;
       transition: transform 180ms ease;
     }
 
-    .hero__cta:hover svg,
-    .hero__cta:focus-visible svg {
+    .hero__cta:hover fa-icon,
+    .hero__cta:focus-visible fa-icon {
       transform: translateX(2px);
     }
 
@@ -235,6 +229,7 @@ export class HeroSectionComponent {
   private readonly videoRef = viewChild.required<ElementRef<HTMLVideoElement>>('videoRef');
   private readonly titleAnimation = signal<gsap.core.Timeline | null>(null);
 
+  protected readonly ctaIcon = faArrowRight;
   protected readonly headlineWords = ['Arredi', 'caldi', 'per', 'giorni', 'piu', 'luminosi'];
 
   constructor() {

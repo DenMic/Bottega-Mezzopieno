@@ -18,7 +18,8 @@
           "options": {
             "browser": "src/main.ts",
             "allowedCommonJsDependencies": [
-              "web-animations-js"
+              "web-animations-js",
+              "leaflet"
             ],
             "tsConfig": "tsconfig.app.json",
             "assets": [

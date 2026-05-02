@@ -9,14 +9,22 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faSeedling } from '@fortawesome/free-solid-svg-icons';
 import { RouterLink } from '@angular/router';
 import { gsap } from 'gsap';
 
 import { AnimationService } from '../animation.service';
 
+type NavItem = {
+  label: string;
+  href: string;
+  fragment?: string;
+};
+
 @Component({
   selector: 'app-navbar',
-  imports: [RouterLink],
+  imports: [RouterLink, FaIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'navbar-shell',
@@ -25,22 +33,8 @@ import { AnimationService } from '../animation.service';
   template: `
     <header class="navbar" [class.navbar--compact]="isCompact()">
       <div class="navbar__inner">
-        <a class="navbar__brand" routerLink="/" aria-label="Bottega Mezzo Pieno home">
-          <svg
-            #logoRef
-            class="navbar__logo"
-            viewBox="0 0 220 58"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-            aria-hidden="true"
-          >
-            <path d="M20 40C28 23 37 14 50 14C64 14 72 22 72 31C72 40 65 46 54 46H29" />
-            <path d="M89 18V44" />
-            <path d="M89 18H109C118 18 124 23 124 31C124 39 118 44 109 44H89" />
-            <path d="M139 44V18L158 37L176 18V44" />
-            <path d="M191 18V44" />
-            <path d="M14 51H204" class="navbar__logo-accent" />
-          </svg>
+        <a #brandRef class="navbar__brand" routerLink="/" aria-label="Bottega Mezzo Pieno home">
+          <fa-icon class="navbar__logo" [icon]="brandIcon" aria-hidden="true" />
           <span class="navbar__wordmark">
             <strong>Bottega</strong>
             <span>Mezzo Pieno</span>
@@ -49,7 +43,7 @@ import { AnimationService } from '../animation.service';
 
         <nav class="navbar__nav" aria-label="Primary navigation">
           @for (item of navItems; track item.label) {
-            <a class="navbar__link" [routerLink]="item.href">{{ item.label }}</a>
+            <a class="navbar__link" [routerLink]="item.href" [fragment]="item.fragment">{{ item.label }}</a>
           }
         </nav>
       </div>
@@ -57,8 +51,8 @@ import { AnimationService } from '../animation.service';
   `,
   styles: `
     :host {
-      position: sticky;
-      top: 0;
+      position: fixed;
+      inset: 0 0 auto 0;
       z-index: 30;
       display: block;
       padding: 1rem 1rem 0;
@@ -69,17 +63,37 @@ import { AnimationService } from '../animation.service';
       pointer-events: auto;
       margin-inline: auto;
       width: min(100%, 74rem);
-      border: 1px solid rgb(255 255 255 / 0.25);
+      border: 1px solid rgb(245 240 232 / 0.42);
       border-radius: 1.6rem;
-      background: linear-gradient(135deg, rgb(245 240 232 / 0.68), rgb(245 240 232 / 0.34));
-      box-shadow: 0 18px 45px rgb(74 62 38 / 0.08);
-      backdrop-filter: blur(18px) saturate(150%);
-      -webkit-backdrop-filter: blur(18px) saturate(150%);
+      background:
+        linear-gradient(135deg, rgb(248 243 236 / 0.88), rgb(245 240 232 / 0.7)),
+        linear-gradient(90deg, rgb(212 160 23 / 0.08), rgb(122 158 126 / 0.08));
+      box-shadow:
+        0 20px 48px rgb(18 19 16 / 0.18),
+        0 0 0 1px rgb(255 255 255 / 0.1),
+        inset 0 1px 0 rgb(255 255 255 / 0.32);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
       transition:
         background-color 220ms ease,
         box-shadow 220ms ease,
         border-color 220ms ease,
         transform 220ms ease;
+    }
+
+    .navbar::before {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      background: linear-gradient(180deg, rgb(255 255 255 / 0.28), rgb(255 255 255 / 0));
+      opacity: 0.9;
+      pointer-events: none;
+      mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+      mask-composite: exclude;
+      padding: 1px;
     }
 
     .navbar--compact {
@@ -110,21 +124,9 @@ import { AnimationService } from '../animation.service';
     }
 
     .navbar__logo {
-      width: 3.6rem;
-      height: auto;
       flex: none;
-    }
-
-    .navbar__logo path {
-      stroke: #7a9e7e;
-      stroke-width: 4;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
-
-    .navbar__logo-accent {
-      stroke: #d4a017;
-      stroke-width: 3;
+      color: #7a9e7e;
+      font-size: 2rem;
     }
 
     .navbar__wordmark {
@@ -230,16 +232,15 @@ import { AnimationService } from '../animation.service';
 export class NavbarComponent {
   private readonly animationService = inject(AnimationService);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly logoRef = viewChild.required<ElementRef<SVGSVGElement>>('logoRef');
+  private readonly brandRef = viewChild.required<ElementRef<HTMLElement>>('brandRef');
   private readonly scrollThreshold = 36;
   private readonly logoAnimation = signal<gsap.core.Timeline | null>(null);
 
+  protected readonly brandIcon = faSeedling;
   protected readonly isCompact = signal(false);
-  protected readonly navItems = [
-    { label: 'Bottega', href: '/' },
-    { label: 'Collezione', href: '/' },
-    { label: 'Materiali', href: '/' },
-    { label: 'Contatti', href: '/' },
+  protected readonly navItems: NavItem[] = [
+    { label: 'Home', href: '/' },
+    { label: 'Contatti', href: '/contatti' },
   ];
   protected readonly navbarState = computed(() =>
     this.isCompact() ? 'navbar--compact' : 'navbar--default',
@@ -247,16 +248,17 @@ export class NavbarComponent {
 
   constructor() {
     afterNextRender(() => {
-      const logoElement = this.logoRef().nativeElement;
-      const paths = logoElement.querySelectorAll<SVGPathElement>('path');
+      const brandElements = this.brandRef().nativeElement.querySelectorAll<HTMLElement>(
+        '.navbar__logo, .navbar__wordmark > *',
+      );
 
       this.logoAnimation.set(
-        this.animationService.drawSvg(paths, {
-          duration: 1.05,
+        this.animationService.staggerIn(brandElements, {
+          duration: 0.72,
           stagger: 0.08,
-          ease: 'power2.out',
-          from: { autoAlpha: 1 },
-          to: { autoAlpha: 1 },
+          ease: 'power3.out',
+          from: { autoAlpha: 0, y: 12, scale: 0.94 },
+          to: { autoAlpha: 1, y: 0, scale: 1 },
         }),
       );
 

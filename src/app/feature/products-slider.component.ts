@@ -1,5 +1,7 @@
 import { NgOptimizedImage } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faChevronLeft, faChevronRight } from '@fortawesome/free-solid-svg-icons';
 
 type ProductSlide = {
   name: string;
@@ -12,7 +14,7 @@ type ProductSlide = {
 
 @Component({
   selector: 'app-products-slider',
-  imports: [NgOptimizedImage],
+  imports: [NgOptimizedImage, FaIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'block',
@@ -31,14 +33,10 @@ type ProductSlide = {
 
         <div class="products-slider__controls" aria-label="Navigazione slider prodotti">
           <button class="products-slider__arrow" type="button" (click)="goPrevious()" aria-label="Prodotto precedente">
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M15 5L8 12L15 19"></path>
-            </svg>
+            <fa-icon [icon]="previousIcon" aria-hidden="true" />
           </button>
           <button class="products-slider__arrow" type="button" (click)="goNext()" aria-label="Prodotto successivo">
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M9 5L16 12L9 19"></path>
-            </svg>
+            <fa-icon [icon]="nextIcon" aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -154,13 +152,8 @@ type ProductSlide = {
       transform: translateY(-1px);
     }
 
-    .products-slider__arrow svg {
-      width: 1rem;
-      height: 1rem;
-      stroke: currentColor;
-      stroke-width: 2;
-      stroke-linecap: round;
-      stroke-linejoin: round;
+    .products-slider__arrow fa-icon {
+      font-size: 0.95rem;
     }
 
     .products-slider__viewport {
@@ -204,6 +197,8 @@ type ProductSlide = {
     .product-slide__media {
       position: relative;
       overflow: hidden;
+      width: min(100%, 18.5rem);
+      margin-inline: auto;
       border-radius: 1.3rem;
       aspect-ratio: 4 / 5;
       background: linear-gradient(135deg, rgb(122 158 126 / 0.22), rgb(245 240 232 / 0.1));
@@ -274,30 +269,33 @@ type ProductSlide = {
   `,
 })
 export class ProductsSliderComponent {
+  protected readonly previousIcon = faChevronLeft;
+  protected readonly nextIcon = faChevronRight;
+
   protected readonly products: ProductSlide[] = [
     {
       name: 'Olio essenziale agrumato',
       category: 'Cura quotidiana',
-      image: '/presentation/product-olio.webp',
+      image: '/presentation/Olio_Agrumato.webp',
       accent: '#d4a017',
-      width: 960,
-      height: 1200,
+      width: 360,
+      height: 450,
     },
     {
       name: 'Erbe per dispensa lenta',
       category: 'Sfuso selezionato',
-      image: '/presentation/product-erbe.webp',
+      image: '/presentation/Erbe.jpg',
       accent: '#7a9e7e',
-      width: 960,
-      height: 1200,
+      width: 360,
+      height: 450,
     },
     {
-      name: 'Kit casa consapevole',
-      category: 'Accessori refill',
-      image: '/presentation/product-dispensa.webp',
+      name: 'Ceci sfusi biologici',
+      category: 'Sfuso selezionato',
+      image: '/presentation/Sfusi.jpg',
       accent: '#b5560a',
-      width: 960,
-      height: 1200,
+      width: 360,
+      height: 450,
     },
   ];
 

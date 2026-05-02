@@ -1,10 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faFacebookF, faInstagram } from '@fortawesome/free-brands-svg-icons';
+import { faSeedling } from '@fortawesome/free-solid-svg-icons';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-footer',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, FaIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <footer class="footer" aria-labelledby="footer-title">
@@ -12,20 +15,7 @@ import { RouterLink } from '@angular/router';
         <div class="footer__grid">
           <section class="footer__column footer__column--brand" aria-labelledby="footer-title">
             <a class="footer__brand" routerLink="/" aria-label="Bottega Mezzo Pieno home">
-              <svg
-                class="footer__logo"
-                viewBox="0 0 220 58"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-                aria-hidden="true"
-              >
-                <path d="M20 40C28 23 37 14 50 14C64 14 72 22 72 31C72 40 65 46 54 46H29" />
-                <path d="M89 18V44" />
-                <path d="M89 18H109C118 18 124 23 124 31C124 39 118 44 109 44H89" />
-                <path d="M139 44V18L158 37L176 18V44" />
-                <path d="M191 18V44" />
-                <path d="M14 51H204" class="footer__logo-accent" />
-              </svg>
+              <fa-icon class="footer__logo" [icon]="brandIcon" aria-hidden="true" />
               <span class="footer__wordmark">
                 <strong id="footer-title">Bottega Mezzo Pieno</strong>
                 <span>Materia gentile per giorni pieni.</span>
@@ -45,11 +35,7 @@ import { RouterLink } from '@angular/router';
                 rel="noopener noreferrer"
                 aria-label="Instagram"
               >
-                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <rect x="3.5" y="3.5" width="17" height="17" rx="5"></rect>
-                  <circle cx="12" cy="12" r="4.2"></circle>
-                  <circle cx="17.2" cy="6.8" r="1"></circle>
-                </svg>
+                <fa-icon [icon]="instagramIcon" aria-hidden="true" />
               </a>
               <a
                 class="footer__social-link"
@@ -58,9 +44,7 @@ import { RouterLink } from '@angular/router';
                 rel="noopener noreferrer"
                 aria-label="Facebook"
               >
-                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path d="M13.4 20.5V12.9H16L16.4 9.8H13.4V7.8C13.4 6.9 13.7 6.2 15 6.2H16.5V3.4C16.2 3.3 15.3 3.2 14.2 3.2C11.9 3.2 10.3 4.6 10.3 7.3V9.8H7.8V12.9H10.3V20.5"></path>
-                </svg>
+                <fa-icon [icon]="facebookIcon" aria-hidden="true" />
               </a>
             </div>
           </section>
@@ -68,10 +52,6 @@ import { RouterLink } from '@angular/router';
           <nav class="footer__column footer__column--links" aria-label="Link rapidi">
             <p class="footer__heading">Link rapidi</p>
             <a class="footer__nav-link" routerLink="/">Home</a>
-            <a class="footer__nav-link" routerLink="/">Collezione</a>
-            <a class="footer__nav-link" routerLink="/">Materiali</a>
-            <a class="footer__nav-link" routerLink="/">Storie</a>
-            <a class="footer__nav-link" routerLink="/">Contatti</a>
           </nav>
 
           <section class="footer__column footer__column--newsletter" aria-labelledby="newsletter-title">
@@ -165,21 +145,9 @@ import { RouterLink } from '@angular/router';
     }
 
     .footer__logo {
-      width: 4rem;
-      height: auto;
       flex: none;
-    }
-
-    .footer__logo path {
-      stroke: #7a9e7e;
-      stroke-width: 4;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
-
-    .footer__logo-accent {
-      stroke: #d4a017;
-      stroke-width: 3;
+      color: #7a9e7e;
+      font-size: 2.3rem;
     }
 
     .footer__wordmark {
@@ -254,11 +222,8 @@ import { RouterLink } from '@angular/router';
       transform: translateY(-1px);
     }
 
-    .footer__social-link svg {
-      width: 1.15rem;
-      height: 1.15rem;
-      stroke: currentColor;
-      stroke-width: 1.85;
+    .footer__social-link fa-icon {
+      font-size: 1.15rem;
     }
 
     .footer__column--links {
@@ -392,6 +357,10 @@ import { RouterLink } from '@angular/router';
   `,
 })
 export class FooterComponent {
+  protected readonly brandIcon = faSeedling;
+  protected readonly instagramIcon = faInstagram;
+  protected readonly facebookIcon = faFacebookF;
+
   readonly emailControl = new FormControl('', {
     nonNullable: true,
     validators: [Validators.required, Validators.email],
