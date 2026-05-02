@@ -1,3 +1,57 @@
-/* You can add global styles to this file, and also import other style files */
-
 @import 'tailwindcss';
+
+@theme {
+	--color-beige-canapa: #f5f0e8;
+	--color-verde-salvia: #7a9e7e;
+	--color-marrone-terra-cotta: #b5560a;
+	--color-giallo-ocra: #d4a017;
+
+	--color-surface: var(--color-beige-canapa);
+	--color-primary: var(--color-verde-salvia);
+	--color-accent: var(--color-marrone-terra-cotta);
+	--color-highlight: var(--color-giallo-ocra);
+
+	--font-display: 'Playfair Display', serif;
+	--font-body: 'Montserrat', sans-serif;
+}
+
+@layer base {
+	:root {
+		color: #2f3a31;
+		background-color: var(--color-surface);
+	}
+
+	html {
+		font-family: var(--font-body);
+		background-color: var(--color-surface);
+	}
+
+	body {
+		min-height: 100dvh;
+		margin: 0;
+		font-family: var(--font-body);
+		color: #2f3a31;
+		background:
+			radial-gradient(circle at top, rgb(212 160 23 / 0.12), transparent 38%),
+			linear-gradient(180deg, #f8f3ec 0%, var(--color-surface) 100%);
+	}
+
+	h1,
+	h2,
+	h3,
+	h4,
+	h5,
+	h6 {
+		font-family: var(--font-display);
+		color: #3f3426;
+	}
+
+	a {
+		color: var(--color-accent);
+	}
+
+	::selection {
+		color: #1f241f;
+		background-color: rgb(122 158 126 / 0.28);
+	}
+}
