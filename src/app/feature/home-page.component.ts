@@ -51,9 +51,9 @@ import { GuidePageComponent } from './guide-page.component';
         </div>
       </section>
 
-      <app-philosophy-section />
-
       <app-products-slider />
+
+      <app-philosophy-section />
 
       <app-plastic-savings-calculator />
 
