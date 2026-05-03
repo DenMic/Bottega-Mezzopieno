@@ -24,28 +24,28 @@ import { GuidePageComponent } from './guide-page.component';
     <main class="page-main">
       <section class="intro-section" aria-labelledby="intro-title">
         <div class="intro-section__copy">
-          <p class="intro-section__eyebrow">Atmosfera di casa</p>
-          <h2 id="intro-title">Materie calde, linee morbide e piccoli rituali quotidiani.</h2>
+          <p class="intro-section__eyebrow">Sfusi a Km0</p>
+          <h2 id="intro-title">Sapori locali, spesa leggera e gesti quotidiani piu consapevoli.</h2>
           <p>
-            La home usa componenti standalone, immagini ottimizzate e animazioni misurate per
-            costruire un racconto coerente con l'identita di Bottega Mezzo Pieno.
+            Selezioniamo prodotti del territorio, stagionali e sfusi per aiutarti a riempire la
+            dispensa con qualita, meno imballaggi e una filiera piu vicina.
           </p>
         </div>
 
         <div class="intro-section__cards">
           <app-glass-card
-            title="Palette gentile"
-            description="Beige canapa, verde salvia, terra cotta e ocra guidano l'intera interfaccia con un tono caldo e naturale."
+            title="Filiera vicina"
+            description="Legumi, cereali, farine e specialita arrivano da produttori locali scelti per trasparenza, qualita e stagionalita."
             accentColor="giallo-ocra"
           />
           <app-glass-card
-            title="Materie che respirano"
-            description="Texture morbide, vetro satinato e dettagli luminosi costruiscono un'estetica lenta ma contemporanea."
+            title="Spesa senza sprechi"
+            description="Porti i tuoi contenitori o usi i nostri sacchetti compostabili, acquistando solo la quantita che ti serve davvero."
             accentColor="verde-salvia"
           />
           <app-glass-card
-            title="Movimento misurato"
-            description="Animazioni GSAP, hover delicati e transizioni visive accompagnano la navigazione senza appesantirla."
+            title="Qualita quotidiana"
+            description="Una selezione pensata per la dispensa di ogni giorno: ingredienti essenziali, gusto autentico e attenzione all'origine."
             accentColor="marrone-terra-cotta"
           />
         </div>

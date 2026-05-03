@@ -37,7 +37,7 @@ type NavItem = {
           <fa-icon class="navbar__logo" [icon]="brandIcon" aria-hidden="true" />
           <span class="navbar__wordmark">
             <strong>Bottega</strong>
-            <span>Mezzo Pieno</span>
+            <span class="mt-1">Mezzo Pieno</span>
           </span>
         </a>
 

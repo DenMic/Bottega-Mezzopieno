@@ -35,7 +35,7 @@ import { AnimationService } from '../animation.service';
           (loadedmetadata)="onVideoReady()"
         >
           <source
-            src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
+            src="https://www.pexels.com/it-it/download/video/8540468/"
             type="video/mp4"
           />
         </video>
@@ -52,8 +52,9 @@ import { AnimationService } from '../animation.service';
         </h1>
 
         <p class="hero__description">
-          Atmosfere lente, materie calde e oggetti pensati per dare respiro agli spazi
-          quotidiani con una bellezza sincera.
+          E' uno spazio che crede nelle piccole scelte quotidiane. 
+          Non eà ottimismo ingenuo, ma fiducia quieta e concreta:
+          quella che si costruisce gesto dopo gesto, acquisto dopo acquisto.
         </p>
 
         <a
@@ -230,7 +231,7 @@ export class HeroSectionComponent {
   private readonly titleAnimation = signal<gsap.core.Timeline | null>(null);
 
   protected readonly ctaIcon = faArrowRight;
-  protected readonly headlineWords = ['Arredi', 'caldi', 'per', 'giorni', 'piu', 'luminosi'];
+  protected readonly headlineWords = ['Prodotti', 'sfusi', 'per', 'una', 'spesa', 'piu', 'consapevole'];
 
   constructor() {
     afterNextRender(() => {

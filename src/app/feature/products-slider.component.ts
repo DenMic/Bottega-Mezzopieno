@@ -1,5 +1,5 @@
 import { NgOptimizedImage } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faChevronLeft, faChevronRight } from '@fortawesome/free-solid-svg-icons';
 
@@ -25,10 +25,10 @@ type ProductSlide = {
         <div class="products-slider__copy">
           <p class="products-slider__eyebrow">Prodotti top</p>
           <h2 id="products-slider-title" class="products-slider__title">Selezione da scoprire con calma</h2>
-          <p class="products-slider__description">
+          <!-- <p class="products-slider__description">
             Una vetrina orizzontale di referenze essenziali, con immagini ottimizzate, movimento
             parallax delicato e interazioni leggere che invitano ad approfondire.
-          </p>
+          </p> -->
         </div>
 
         <div class="products-slider__controls" aria-label="Navigazione slider prodotti">
@@ -46,12 +46,24 @@ type ProductSlide = {
         (touchstart)="onTouchStart($any($event).touches[0].clientX)"
         (touchend)="onTouchEnd($any($event).changedTouches[0].clientX)"
       >
-        <div class="products-slider__track" [style.transform]="trackTransform()">
+        <div class="products-slider__stage">
           @for (product of products; track product.name) {
             <article
               class="product-slide"
               [class.product-slide--active]="$index === activeIndex()"
+              [class.product-slide--side]="cardOffset($index) !== 0"
+              [class.product-slide--repositioning]="isRepositioning()"
+              [class.product-slide--hidden]="cardOffset($index) === null"
               [style.--product-accent]="product.accent"
+              [style.--card-translate-x]="cardTranslateX($index)"
+              [style.--card-translate-y]="cardTranslateY($index)"
+              [style.--card-scale]="cardScale($index)"
+              [style.--card-rotate]="cardRotate($index)"
+              [style.opacity]="cardOpacity($index)"
+              [style.z-index]="cardZIndex($index)"
+              [style.pointer-events]="cardPointerEvents($index)"
+              [attr.aria-hidden]="cardOffset($index) === null"
+              (click)="selectSlide($index)"
             >
               <div class="product-slide__media">
                 <img
@@ -158,21 +170,29 @@ type ProductSlide = {
 
     .products-slider__viewport {
       overflow: hidden;
+      position: relative;
+      min-height: 34rem;
       cursor: grab;
     }
 
-    .products-slider__track {
-      display: flex;
-      gap: 1rem;
-      transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
-      will-change: transform;
+    .products-slider__stage {
+      position: relative;
+      min-height: inherit;
+      perspective: 1200px;
     }
 
     .product-slide {
       --product-accent: #7a9e7e;
-      position: relative;
-      flex: 0 0 100%;
-      min-width: 0;
+      --card-translate-x: -50%;
+      --card-translate-y: 0rem;
+      --card-scale: 1;
+      --card-rotate: 0deg;
+      --card-hover-lift: 0rem;
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: min(100%, 23rem);
+      min-width: min(16rem, calc(100vw - 3.5rem));
       padding: 1rem;
       border: 1px solid rgb(255 255 255 / 0.32);
       border-radius: 1.8rem;
@@ -182,16 +202,37 @@ type ProductSlide = {
       box-shadow: 0 18px 42px rgb(74 62 38 / 0.08);
       backdrop-filter: blur(18px) saturate(150%);
       -webkit-backdrop-filter: blur(18px) saturate(150%);
-      transition: transform 240ms ease, box-shadow 240ms ease;
+      cursor: pointer;
+      will-change: transform, opacity;
+      transform-style: preserve-3d;
+      transform: translateX(var(--card-translate-x)) translateY(calc(var(--card-translate-y) + var(--card-hover-lift))) scale(var(--card-scale)) rotateY(var(--card-rotate));
+      transition:
+        transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 240ms ease,
+        box-shadow 240ms ease,
+        border-color 240ms ease;
     }
 
     .product-slide:hover {
-      transform: translateY(-4px) scale(1.01);
+      --card-hover-lift: -0.35rem;
       box-shadow: 0 22px 48px rgb(74 62 38 / 0.12);
     }
 
     .product-slide--active {
       border-color: color-mix(in srgb, var(--product-accent) 28%, white);
+      box-shadow: 0 28px 54px rgb(74 62 38 / 0.16);
+    }
+
+    .product-slide--repositioning {
+      transition: none;
+    }
+
+    .product-slide--hidden {
+      visibility: hidden;
+    }
+
+    .product-slide--side {
+      filter: saturate(0.9);
     }
 
     .product-slide__media {
@@ -265,10 +306,16 @@ type ProductSlide = {
     @media (max-width: 720px) {
       .products-slider { padding-inline: 0.75rem; }
       .products-slider__header { align-items: start; flex-direction: column; }
+      .products-slider__viewport { min-height: 30rem; }
+      .product-slide {
+        width: min(100%, 16rem);
+        min-width: 0;
+      }
     }
   `,
 })
 export class ProductsSliderComponent {
+  private readonly destroyRef = inject(DestroyRef);
   protected readonly previousIcon = faChevronLeft;
   protected readonly nextIcon = faChevronRight;
 
@@ -300,15 +347,56 @@ export class ProductsSliderComponent {
   ];
 
   protected readonly activeIndex = signal(0);
+  protected readonly isRepositioning = signal(false);
   private readonly touchStartX = signal<number | null>(null);
-  protected readonly trackTransform = computed(() => `translateX(-${this.activeIndex() * 100}%)`);
+  private readonly transitionFromIndex = signal(0);
+  private readonly transitionDirection = signal<'next' | 'previous' | null>(null);
+  private resetTransitionTimeoutId: ReturnType<typeof setTimeout> | null = null;
+
+  constructor() {
+    this.destroyRef.onDestroy(() => {
+      if (this.resetTransitionTimeoutId !== null) {
+        clearTimeout(this.resetTransitionTimeoutId);
+      }
+    });
+  }
 
   protected goPrevious(): void {
-    this.activeIndex.update((index) => (index - 1 + this.products.length) % this.products.length);
+    this.startTransition('previous');
   }
 
   protected goNext(): void {
-    this.activeIndex.update((index) => (index + 1) % this.products.length);
+    this.startTransition('next');
+  }
+
+  protected selectSlide(index: number): void {
+    if (index === this.activeIndex() || this.transitionDirection() !== null) {
+      return;
+    }
+
+    const current = this.activeIndex();
+    const total = this.products.length;
+    const forwardDistance = (index - current + total) % total;
+    const backwardDistance = (current - index + total) % total;
+
+    if (forwardDistance <= backwardDistance) {
+      this.startTransition('next');
+      return;
+    }
+
+    this.startTransition('previous');
+  }
+
+  private startTransition(direction: 'next' | 'previous'): void {
+    if (this.transitionDirection() !== null) {
+      return;
+    }
+
+    const currentIndex = this.activeIndex();
+    this.transitionFromIndex.set(currentIndex);
+    this.transitionDirection.set(direction);
+    this.activeIndex.set(this.getNextIndex(currentIndex, direction));
+    this.scheduleTransitionReset();
   }
 
   protected onTouchStart(clientX: number): void {
@@ -337,8 +425,154 @@ export class ProductsSliderComponent {
     this.goPrevious();
   }
 
+  protected cardOffset(index: number): -1 | 0 | 1 | null {
+    const direction = this.transitionDirection();
+
+    if (direction === null) {
+      return this.relativeOffsetFor(index, this.activeIndex());
+    }
+
+    const previousOffset = this.relativeOffsetFor(index, this.transitionFromIndex());
+    const nextOffset = this.relativeOffsetFor(index, this.activeIndex());
+
+    if (direction === 'next' && previousOffset === -1 && nextOffset === 1) {
+      return null;
+    }
+
+    if (direction === 'previous' && previousOffset === 1 && nextOffset === -1) {
+      return null;
+    }
+
+    return nextOffset;
+  }
+
+  private relativeOffsetFor(index: number, active: number): -1 | 0 | 1 | null {
+    const total = this.products.length;
+    const forwardDistance = (index - active + total) % total;
+    const backwardDistance = (active - index + total) % total;
+
+    if (index === active) {
+      return 0;
+    }
+
+    if (forwardDistance === 1) {
+      return 1;
+    }
+
+    if (backwardDistance === 1) {
+      return -1;
+    }
+
+    return null;
+  }
+
+  private getNextIndex(currentIndex: number, direction: 'next' | 'previous'): number {
+    if (direction === 'next') {
+      return (currentIndex + 1) % this.products.length;
+    }
+
+    return (currentIndex - 1 + this.products.length) % this.products.length;
+  }
+
+  private scheduleTransitionReset(): void {
+    if (this.resetTransitionTimeoutId !== null) {
+      clearTimeout(this.resetTransitionTimeoutId);
+    }
+
+    this.resetTransitionTimeoutId = setTimeout(() => {
+      this.isRepositioning.set(true);
+      this.transitionDirection.set(null);
+
+      setTimeout(() => {
+        this.isRepositioning.set(false);
+      });
+    }, 0);
+  }
+
+  protected cardTranslateX(index: number): string {
+    const offset = this.cardOffset(index);
+
+    if (offset === 0) {
+      return '-50%';
+    }
+
+    if (offset === -1) {
+      return 'calc(-50% - min(22rem, 27vw))';
+    }
+
+    if (offset === 1) {
+      return 'calc(-50% + min(22rem, 27vw))';
+    }
+
+    return '-50%';
+  }
+
+  protected cardTranslateY(index: number): string {
+    const offset = this.cardOffset(index);
+
+    if (offset === 0) {
+      return '0rem';
+    }
+
+    if (offset === null) {
+      return '3rem';
+    }
+
+    return '1.4rem';
+  }
+
+  protected cardScale(index: number): string {
+    const offset = this.cardOffset(index);
+
+    if (offset === 0) {
+      return '1';
+    }
+
+    if (offset === null) {
+      return '0.8';
+    }
+
+    return '0.88';
+  }
+
+  protected cardRotate(index: number): string {
+    const offset = this.cardOffset(index);
+
+    if (offset === -1) {
+      return '16deg';
+    }
+
+    if (offset === 1) {
+      return '-16deg';
+    }
+
+    return '0deg';
+  }
+
+  protected cardOpacity(index: number): string {
+    return this.cardOffset(index) === null ? '0' : '1';
+  }
+
+  protected cardZIndex(index: number): string {
+    const offset = this.cardOffset(index);
+
+    if (offset === 0) {
+      return '3';
+    }
+
+    if (offset === null) {
+      return '0';
+    }
+
+    return '2';
+  }
+
+  protected cardPointerEvents(index: number): string {
+    return this.cardOffset(index) === null ? 'none' : 'auto';
+  }
+
   protected imageTransform(index: number): string {
-    const offset = index - this.activeIndex();
-    return `scale(1.02) translate3d(${offset * 8}px, 0, 0)`;
+    const offset = this.cardOffset(index) ?? 0;
+    return `scale(1.02) translate3d(${offset * 10}px, 0, 0)`;
   }
 }
