@@ -48,7 +48,7 @@ type ContactFormModel = {
               <p class="contact-card__eyebrow">Dove siamo</p>
               <h2 id="map-title" class="contact-card__title">Bottega nel quartiere</h2>
             </div>
-            <p class="contact-card__address">Via delle Spezie 24, Bologna</p>
+            <p class="contact-card__address">Via A. Manzoni 27 Trento</p>
           </div>
 
           <div #mapRef class="contact-card__map" aria-label="Mappa di Bottega Mezzo Pieno"></div>
@@ -365,7 +365,7 @@ export class ContactPageComponent {
     const map = leaflet.map(mapHost, {
       zoomControl: false,
       scrollWheelZoom: false,
-    }).setView([44.4949, 11.3426], 14);
+    }).setView([46.07310, 11.12515], 17);
 
     leaflet.tileLayer('https://tiles.stadiamaps.com/tiles/alidade_smooth/{z}/{x}/{y}{r}.png', {
       maxZoom: 20,
@@ -373,7 +373,7 @@ export class ContactPageComponent {
         '&copy; Stadia Maps, &copy; OpenMapTiles &copy; OpenStreetMap contributors',
     }).addTo(map);
 
-    leaflet.control.zoom({ position: 'bottomright' }).addTo(map);
+    //leaflet.control.zoom({ position: 'bottomright' }).addTo(map);
 
     const markerSvg = fontAwesomeIcon(faLocationDot, {
       styles: { color: '#7A9E7E' },
@@ -382,11 +382,11 @@ export class ContactPageComponent {
     const icon = leaflet.divIcon({
       className: 'brand-marker',
       html: markerSvg,
-      iconSize: [52, 52],
+      iconSize: [82, 82],
       iconAnchor: [26, 52],
     });
 
-    leaflet.marker([44.4949, 11.3426], { icon }).addTo(map);
+    leaflet.marker([46.07310, 11.12515], { icon }).addTo(map);
 
     this.destroyRef.onDestroy(() => {
       map.remove();

@@ -24,7 +24,7 @@ type NavItem = {
 
 @Component({
   selector: 'app-navbar',
-  imports: [RouterLink, FaIconComponent],
+  imports: [RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'navbar-shell',
@@ -34,11 +34,7 @@ type NavItem = {
     <header class="navbar" [class.navbar--compact]="isCompact()">
       <div class="navbar__inner">
         <a #brandRef class="navbar__brand" routerLink="/" aria-label="Bottega Mezzo Pieno home">
-          <fa-icon class="navbar__logo" [icon]="brandIcon" aria-hidden="true" />
-          <span class="navbar__wordmark">
-            <strong>Bottega</strong>
-            <span class="mt-1">Mezzo Pieno</span>
-          </span>
+          <img class="h-15 rounded-md" src="/loghi/LogoRvoid.webp" alt="" aria-hidden="true" />
         </a>
 
         <nav class="navbar__nav" aria-label="Primary navigation">

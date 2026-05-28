@@ -15,11 +15,13 @@ import { RouterLink } from '@angular/router';
         <div class="footer__grid">
           <section class="footer__column footer__column--brand" aria-labelledby="footer-title">
             <a class="footer__brand" routerLink="/" aria-label="Bottega Mezzo Pieno home">
-              <fa-icon class="footer__logo" [icon]="brandIcon" aria-hidden="true" />
+              <img class="h-20 rounded-md" src="/loghi/LogoRvoid.webp" alt="" aria-hidden="true" />
+
+              <!-- <fa-icon class="footer__logo" [icon]="brandIcon" aria-hidden="true" />
               <span class="footer__wordmark">
                 <strong id="footer-title">Bottega Mezzo Pieno</strong>
                 <span>Materia gentile per giorni pieni.</span>
-              </span>
+              </span> -->
             </a>
 
             <p class="footer__claim">
@@ -30,21 +32,12 @@ import { RouterLink } from '@angular/router';
             <div class="footer__socials" aria-label="Canali social">
               <a
                 class="footer__social-link"
-                href="https://instagram.com"
+                href="https://www.instagram.com/bottegamezzopieno/"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram"
               >
                 <fa-icon [icon]="instagramIcon" aria-hidden="true" />
-              </a>
-              <a
-                class="footer__social-link"
-                href="https://facebook.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Facebook"
-              >
-                <fa-icon [icon]="facebookIcon" aria-hidden="true" />
               </a>
             </div>
           </section>
@@ -61,8 +54,8 @@ import { RouterLink } from '@angular/router';
             </p>
 
             <form class="footer__newsletter" (ngSubmit)="onSubmit()" novalidate>
-              <label class="footer__label" for="newsletter-email">Email</label>
-              <div class="footer__field-row">
+              <!-- <label class="footer__label" for="newsletter-email">Email</label> -->
+              <!-- <div class="footer__field-row">
                 <input
                   id="newsletter-email"
                   class="footer__input"
@@ -74,11 +67,11 @@ import { RouterLink } from '@angular/router';
                   [attr.aria-describedby]="showError() ? 'newsletter-error' : 'newsletter-help'"
                 />
                 <button class="footer__submit" type="submit">Iscrivimi</button>
-              </div>
+              </div> -->
 
-              <p class="footer__help" id="newsletter-help">
+              <!-- <p class="footer__help" id="newsletter-help">
                 Nessuno spam. Solo aggiornamenti essenziali e buone energie.
-              </p>
+              </p> -->
 
               @if (showError()) {
                 <p class="footer__error" id="newsletter-error">Inserisci un indirizzo email valido.</p>
